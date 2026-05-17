@@ -1,0 +1,108 @@
+---
+title: "I2C, SPI, and parallel interface classes reference"
+description: "Reference for luma.core serial and parallel interface classes that bridge luma.oled device drivers to I2C, SPI, PCF8574, and parallel hardware."
+---
+
+Interface classes act as the communication layer between luma.oled device drivers and physical hardware. Each interface wraps the underlying bus protocol and exposes a uniform `command()` and `data()` API consumed by all device classes. The interfaces themselves live in `luma.core` rather than `luma.oled`, so they are shared across the entire luma ecosystem.
+
+<Note>
+  All interface classes shown here are provided by the `luma.core` package (`luma.core.interface.serial` and `luma.core.interface.parallel`), not by `luma.oled` itself. Install `luma.core>=2.4.1` to use them.
+</Note>
+
+<Tabs>
+
+  <Tab title="i2c">
+
+    The I2C interface connects to an OLED display over the two-wire I2C bus. This is the simplest setup and requires no chip-select or data/command pin. Most SSD1306, SH1106, and similar displays default to I2C address `0x3C`.
+
+    <ParamField path="port" type="int" default="1">
+      The I2C bus number. Use `port=0` on original Raspberry Pi rev.1 boards; `port=1` on all others.
+    </ParamField>
+    <ParamField path="address" type="int" default="0x3C">
+      The 7-bit I2C address of the display. Common values are `0x3C` and `0x3D`.
+    </ParamField>
+
+    ```python
+    from luma.core.interface.serial import i2c
+    from luma.oled.device import ssd1306
+
+    serial = i2c(port=1, address=0x3C)
+    device = ssd1306(serial)
+    ```
+
+  </Tab>
+
+  <Tab title="spi">
+
+    The SPI interface connects to an OLED display over a four-wire SPI bus. SPI is required for higher-speed or larger displays (e.g. SSD1322, SSD1331, SSD1351). The `gpio_DC` and `gpio_RST` pins must be connected to the display's D/C and RST lines respectively.
+
+    <ParamField path="device" type="int" default="0">
+      The SPI chip-select device number (CE0 = 0, CE1 = 1).
+    </ParamField>
+    <ParamField path="port" type="int" default="0">
+      The SPI bus port number.
+    </ParamField>
+    <ParamField path="gpio_DC" type="int" default="24">
+      BCM GPIO pin number connected to the display's data/command (D/C) line.
+    </ParamField>
+    <ParamField path="gpio_RST" type="int" default="25">
+      BCM GPIO pin number connected to the display's reset (RST) line.
+    </ParamField>
+
+    ```python
+    from luma.core.interface.serial import spi
+    from luma.oled.device import ssd1331
+
+    serial = spi(device=0, port=0, gpio_DC=24, gpio_RST=25)
+    device = ssd1331(serial)
+    ```
+
+  </Tab>
+
+  <Tab title="pcf8574">
+
+    The PCF8574 interface drives an OLED (or other display) through a PCF8574 I2C GPIO expander. This is useful when direct I2C connections to the display are not available but an I2C expander is present on the bus.
+
+    <ParamField path="i2c_port" type="int" default="1">
+      The I2C bus number the PCF8574 expander is connected to.
+    </ParamField>
+    <ParamField path="address" type="int" default="0x27">
+      The 7-bit I2C address of the PCF8574 expander chip.
+    </ParamField>
+
+    ```python
+    from luma.core.interface.serial import pcf8574
+    from luma.oled.device import ssd1306
+
+    serial = pcf8574(i2c_port=1, address=0x27)
+    device = ssd1306(serial)
+    ```
+
+  </Tab>
+
+  <Tab title="bitbang_6800">
+
+    The `bitbang_6800` parallel interface implements the Motorola 6800-style parallel bus in software (bit-banging). It is required for parallel-interface displays such as the `ws0010` and `winstar_weh`. The `PINS` list provides the 4- or 8-bit data bus GPIO pin numbers.
+
+    <ParamField path="RS" type="int" default="7">
+      BCM GPIO pin number for the Register Select (RS) line.
+    </ParamField>
+    <ParamField path="E" type="int" default="8">
+      BCM GPIO pin number for the Enable (E) strobe line.
+    </ParamField>
+    <ParamField path="PINS" type="list" default="[25, 24, 23, 27]">
+      List of BCM GPIO pin numbers for the data bus (D4–D7 in 4-bit mode, or D0–D7 in 8-bit mode).
+    </ParamField>
+
+    ```python
+    from luma.core.interface.parallel import bitbang_6800
+    from luma.oled.device import ws0010
+
+    serial = bitbang_6800(RS=7, E=8, PINS=[25, 24, 23, 27])
+    device = ws0010(serial)
+    device.text = 'Hello World\nLine 2'
+    ```
+
+  </Tab>
+
+</Tabs>

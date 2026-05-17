@@ -1,0 +1,53 @@
+---
+title: "Set display orientation and rotation for your OLED device"
+description: "Control OLED orientation by passing rotate to the device constructor; the library rotates output in software and updates width and height to match."
+---
+
+OLED displays default to landscape orientation, but many physical enclosures mount the screen sideways or upside down. luma.oled handles rotation in software — pass a `rotate` parameter when creating the device and all subsequent drawing will be oriented correctly without any changes to your drawing code.
+
+## The rotate parameter
+
+The `rotate` parameter accepts an integer from 0 to 3:
+
+| Value | Effect |
+|---|---|
+| `0` | No rotation (landscape, default) |
+| `1` | Rotate 90° clockwise (portrait) |
+| `2` | Rotate 180° (landscape, upside down) |
+| `3` | Rotate 270° clockwise (portrait, upside down) |
+
+## Portrait mode example
+
+The following example creates an SSD1306 in portrait orientation. For a 128×64 display, `rotate=1` makes the usable canvas 64 pixels wide and 128 pixels tall.
+
+```python
+from luma.core.interface.serial import i2c
+from luma.core.render import canvas
+from luma.oled.device import ssd1306
+from time import sleep
+
+serial = i2c(port=1, address=0x3C)
+device = ssd1306(serial, rotate=1)
+
+with canvas(device) as draw:
+    draw.rectangle(device.bounding_box, outline="white", fill="black")
+    draw.text((10, 40), "Hello World", fill="white")
+sleep(10)
+```
+
+## Rotated dimensions
+
+After applying rotation, `device.size`, `device.width`, and `device.height` all reflect the rotated dimensions, not the physical pixel layout of the panel. This means `device.bounding_box` is always correct for the current orientation and you never need to swap width and height manually.
+
+For an SSD1306 with its default 128×64 physical resolution:
+
+| rotate | device.width | device.height |
+|---|---|---|
+| `0` | 128 | 64 |
+| `1` | 64 | 128 |
+| `2` | 128 | 64 |
+| `3` | 64 | 128 |
+
+<Note>
+The default landscape orientation for the SSD1306 is 128×64 pixels. Other devices may have different default dimensions — check the device class docstring for its default `width` and `height` values.
+</Note>

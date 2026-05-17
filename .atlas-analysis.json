@@ -1,0 +1,95 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Luma OLED",
+  "projectDescription": "A Python library for driving OLED displays with SSD1305/1306/1309/1322/1325/1327/1331/1351/1362, SH1106/1107, WS0010, and CH1115 controllers over I2C, SPI, or parallel interfaces on Raspberry Pi and other Linux-based single-board computers.",
+  "theme": "palm",
+  "primaryColor": "#5d6c75",
+  "lightColor": "#b5bec1",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Hardware Setup",
+            "pages": [
+              "hardware/overview",
+              "hardware/i2c",
+              "hardware/spi",
+              "hardware/parallel"
+            ]
+          },
+          {
+            "group": "Usage Guide",
+            "pages": [
+              "guides/drawing",
+              "guides/color-and-greyscale",
+              "guides/orientation",
+              "guides/emulators"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/devices",
+              "reference/interfaces",
+              "reference/supported-displays"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "troubleshooting",
+              "upgrade",
+              "changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Supports 15+ OLED controller chipsets (SSD1306, SSD1322, SSD1331, SSD1351, SH1106, and more)",
+    "Works with I2C, SPI, and 6800-style parallel bus interfaces",
+    "Pillow-compatible drawing canvas for text and graphics primitives",
+    "Monochrome, greyscale (4-bit), and full 16-bit RGB color support",
+    "Scrolling, panning, and terminal-style text printing",
+    "Portrait and landscape orientation with rotation support",
+    "Dithering support for rendering color images on monochrome displays",
+    "Real-time emulators (pygame) and screenshot/GIF capture for development",
+    "Compatible with Raspberry Pi, OrangePi, and other Linux SBCs",
+    "Framebuffer strategies (full_frame and diff_to_previous) for efficient updates"
+  ],
+  "publicApiSurface": [
+    "luma.oled.device.ssd1306",
+    "luma.oled.device.ssd1305",
+    "luma.oled.device.ssd1309",
+    "luma.oled.device.ssd1315",
+    "luma.oled.device.ssd1316",
+    "luma.oled.device.ssd1322",
+    "luma.oled.device.ssd1322_nhd",
+    "luma.oled.device.ssd1325",
+    "luma.oled.device.ssd1327",
+    "luma.oled.device.ssd1331",
+    "luma.oled.device.ssd1351",
+    "luma.oled.device.ssd1362",
+    "luma.oled.device.sh1106",
+    "luma.oled.device.sh1107",
+    "luma.oled.device.ws0010",
+    "luma.oled.device.winstar_weh",
+    "luma.oled.device.ch1115",
+    "luma.core.interface.serial.i2c",
+    "luma.core.interface.serial.spi",
+    "luma.core.interface.parallel.bitbang_6800",
+    "luma.core.render.canvas"
+  ]
+}

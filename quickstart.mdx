@@ -1,81 +1,88 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: Display your first image with luma.oled"
+description: "Get an OLED display showing output in minutes: create a serial interface, initialize an ssd1306 device, and use the canvas API to draw shapes and text."
 ---
 
-## Get started in three steps
+Once luma.oled is installed and your display is wired up, you can have content on screen in fewer than ten lines of Python. This guide walks through connecting to a display over I2C, initializing the ssd1306 device driver, and drawing a rectangle and text using the Pillow-compatible canvas.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Import the required modules">
+    Import the interface class for your connection type, the `canvas` renderer, and the device class that matches your display's controller chip.
 
-### Step 1: Set up your local environment
+    ```python
+    from luma.core.interface.serial import i2c, spi, pcf8574
+    from luma.core.interface.parallel import bitbang_6800
+    from luma.core.render import canvas
+    from luma.oled.device import ssd1306, ssd1309, ssd1325, ssd1331, sh1106, sh1107, ws0010
+    ```
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    You only need to import the interface and device classes you actually use. The example above imports all available options for reference.
+  </Step>
 
-### Step 2: Deploy your changes
+  <Step title="Create the serial interface">
+    Instantiate the interface class that matches how your display is connected to the board. This example uses I2C on port 1 at the default address `0x3C`.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```python
+    # rev.1 Raspberry Pi users set port=0
+    serial = i2c(port=1, address=0x3C)
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    If your display uses SPI instead, pass `spi(device=0, port=0)` to the device constructor in the next step. For 6800-style parallel, use `bitbang_6800(RS=7, E=8, PINS=[25,24,23,27])`.
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Initialize the device">
+    Pass the serial interface to the device constructor for your controller chip. This sends the required initialization sequence to the display.
 
-### Step 3: Go live
+    ```python
+    device = ssd1306(serial)
+    ```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    Substitute `ssd1331`, `sh1106`, `ssd1309`, or another class if you are using a different controller. See the [device reference](/reference/devices) for the full list.
+  </Step>
+
+  <Step title="Draw with the canvas">
+    Use the `canvas` context manager to open a drawing surface. Inside the `with` block, call Pillow's `ImageDraw` methods to render content.
+
+    ```python
+    with canvas(device) as draw:
+        draw.rectangle(device.bounding_box, outline="white", fill="black")
+        draw.text((30, 40), "Hello World", fill="white")
+    ```
+
+    <Note>
+      When the `with` block exits, the canvas is automatically flushed to the display's memory. You do not need to call a separate `display()` or `show()` method.
+    </Note>
+  </Step>
+</Steps>
+
+## Complete example
+
+Here is the full working script combining all of the steps above:
+
+```python
+from luma.core.interface.serial import i2c
+from luma.core.render import canvas
+from luma.oled.device import ssd1306
+
+# rev.1 users set port=0
+serial = i2c(port=1, address=0x3C)
+device = ssd1306(serial)
+
+with canvas(device) as draw:
+    draw.rectangle(device.bounding_box, outline="white", fill="black")
+    draw.text((30, 40), "Hello World", fill="white")
+```
+
+<Note>
+  When your program ends, the display is cleared automatically. If your script runs very quickly, the image may not be visible long enough to see. Add a `time.sleep()` call after the `with` block to keep the content on screen.
+</Note>
+
+<Tip>
+  The [luma.examples](https://github.com/rm-hull/luma.examples) repository contains a large collection of ready-to-run scripts covering clocks, animations, system stats, and more. Clone it and run the examples directly after your installation is working.
+</Tip>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+- [Drawing guide](/guides/drawing) — render text, images, and shapes using the full canvas API
+- [Color and greyscale](/guides/color-and-greyscale) — use color on SSD1331/SSD1351 or greyscale on SSD1322/SSD1325
+- [Orientation](/guides/orientation) — rotate the display output in software

@@ -1,0 +1,124 @@
+---
+title: "Wiring your OLED display to a Raspberry Pi over I2C"
+description: "Connect your OLED display to a Raspberry Pi using I2C. Covers pin wiring, enabling the kernel driver, baudrate tuning, and finding the device address."
+---
+
+I2C is the simplest interface for connecting an OLED display. It requires only four connections — power, ground, clock (SCL), and data (SDA) — making it the easiest choice for most projects. Because the two signal lines are shared among all devices on the bus, you can attach multiple I2C devices without using additional GPIO pins.
+
+## Pin connections
+
+Connect the display to the Raspberry Pi P1 header as follows:
+
+| Device Pin | Name | Remarks | RPi Pin | RPi Function |
+|------------|------|---------|---------|--------------|
+| 1 | GND | Ground | P01-6 | GND |
+| 2 | VCC | +3.3V Power | P01-1 | 3V3 |
+| 3 | SCL | Clock | P01-5 | GPIO 3 (SCL) |
+| 4 | SDA | Data | P01-3 | GPIO 2 (SDA) |
+
+<Note>
+On rev.2 Raspberry Pi boards, there is also a bare P5 header next to the P1 header that exposes I2C channel 0 on GPIO 28 (SDA) and GPIO 29 (SCL). This channel is not enabled by default and may be reserved for the camera module.
+</Note>
+
+## Enable I2C on Raspberry Pi OS
+
+The I2C kernel driver is not always enabled by default. Follow these steps to enable it:
+
+<Steps>
+  <Step title="Run raspi-config">
+    ```bash
+    sudo raspi-config
+    ```
+  </Step>
+  <Step title="Navigate to Interface Options">
+    Use the down arrow to select **Interface Options**.
+  </Step>
+  <Step title="Enable I2C">
+    Arrow down to **I2C** and select **yes** when asked to enable it. Also select **yes** when asked about automatically loading the kernel module.
+  </Step>
+  <Step title="Finish and reboot">
+    Use the right arrow to select **Finish**, then reboot your Pi.
+  </Step>
+</Steps>
+
+After rebooting, verify the driver is loaded:
+
+```bash
+dmesg | grep i2c
+```
+
+You should see output similar to:
+
+```
+[    4.925554] bcm2708_i2c 20804000.i2c: BSC1 Controller at 0x20804000 (irq 79) (baudrate 100000)
+[    4.929325] i2c /dev entries driver
+```
+
+You can also check with:
+
+```bash
+lsmod | grep i2c
+```
+
+Expected output:
+
+```
+i2c_dev                 5769  0
+i2c_bcm2708             4943  0
+regmap_i2c              1661  3 snd_soc_pcm512x,snd_soc_wm8804,snd_soc_core
+```
+
+If neither command shows any I2C modules, the kernel driver is not loaded — go back through the raspi-config steps above.
+
+## Increase baudrate (optional)
+
+By default, I2C runs at 100 KHz. To improve display update performance, increase the baudrate to 400 KHz by editing `/boot/config.txt`:
+
+```
+dtparam=i2c_arm=on,i2c_baudrate=400000
+```
+
+Then reboot for the change to take effect.
+
+## Add user to the i2c group
+
+```bash
+sudo usermod -a -G i2c pi
+sudo apt-get install i2c-tools
+```
+
+Log out and back in for the group membership to take effect.
+
+## Find the device address
+
+Use `i2cdetect` to confirm your display is connected and to find its I2C address (use bus `0` on rev.1 boards):
+
+```bash
+i2cdetect -y 1
+```
+
+Example output:
+
+```
+       0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+  00:          -- -- -- -- -- -- -- -- -- -- -- -- --
+  10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  30: -- -- -- -- -- -- -- -- -- -- -- -- 3c -- -- --
+  40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  70: -- -- -- -- -- -- -- --
+```
+
+In this example, the display is detected at address `0x3c`. If multiple addresses appear, check your display's documentation to identify which one corresponds to it.
+
+## Initialize the interface in Python
+
+Pass the bus port number and the address detected above to the `i2c` interface class:
+
+```python
+from luma.core.interface.serial import i2c
+
+serial = i2c(port=1, address=0x3C)
+```

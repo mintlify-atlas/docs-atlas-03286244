@@ -1,0 +1,64 @@
+---
+title: "Luma OLED: Python library for OLED display drivers"
+description: "Drive OLED screens from Python using luma.oled — supports 15+ chipsets over I2C, SPI, and parallel interfaces with a Pillow-compatible drawing canvas."
+---
+
+Luma OLED is a Python 3 library that gives you full control of OLED matrix displays connected to a Raspberry Pi or other Linux-based single-board computers. It handles the low-level initialization sequences, memory addressing, and display refresh logic for each supported chipset, so you can focus on drawing content rather than managing hardware registers.
+
+## Supported controllers
+
+Luma OLED provides device drivers for the following controllers:
+
+- **SSD1305**, **SSD1306**, **SSD1309**, **SSD1315**, **SSD1316**
+- **SSD1322**, **SSD1325**, **SSD1327**, **SSD1331**, **SSD1351**, **SSD1362**
+- **SH1106**, **SH1107**
+- **WS0010**, **CH1115**
+
+<Info>
+  A community-maintained list of tested devices and benchmarks is available in the [luma.oled wiki](https://github.com/rm-hull/luma.oled/wiki/Usage-&-Benchmarking).
+</Info>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multiple interfaces" icon="plug">
+    Communicate with your display over I2C, SPI, PCF8574-based parallel, or 6800-style bitbang parallel.
+  </Card>
+  <Card title="Pillow-compatible canvas" icon="paintbrush">
+    Draw text, shapes, and images using the familiar Pillow (PIL) `ImageDraw` API — no new drawing primitives to learn.
+  </Card>
+  <Card title="Color and greyscale" icon="palette">
+    Supports monochrome (1-bit), 4-bit greyscale (SSD1322, SSD1325, SSD1362), and full 16-bit RGB color (SSD1331, SSD1351).
+  </Card>
+  <Card title="Scrolling and state" icon="arrows-left-right">
+    Built-in scrolling and panning, terminal-style printing, and state management for dynamic display content.
+  </Card>
+  <Card title="Dithering" icon="circle-half-stroke">
+    Convert color or greyscale artwork to monochrome using dithering — useful when targeting 1-bit displays.
+  </Card>
+  <Card title="Orientation control" icon="rotate">
+    Rotate the display 0°, 90°, 180°, or 270° in software without any hardware changes.
+  </Card>
+</CardGroup>
+
+## The luma ecosystem
+
+Luma OLED is one library in a broader ecosystem that shares a common API and `luma.core` foundation:
+
+| Library | Description |
+|---|---|
+| [`luma.core`](https://github.com/rm-hull/luma.core) | Shared base classes, rendering canvas, and interface abstractions |
+| [`luma.oled`](https://github.com/rm-hull/luma.oled) | OLED display drivers (this library) |
+| [`luma.lcd`](https://github.com/rm-hull/luma.lcd) | LCD display drivers (PCD8544, ST7735, ILI9341, and more) |
+| [`luma.led_matrix`](https://github.com/rm-hull/luma.led_matrix) | LED matrix drivers (MAX7219, WS2812, APA102) |
+| [`luma.emulator`](https://github.com/rm-hull/luma.emulator) | Software emulators for testing without physical hardware |
+
+<Note>
+  Because all luma libraries share the same `canvas` API from `luma.core`, code you write for an OLED display will work with minimal changes on LCD or LED matrix displays.
+</Note>
+
+## Next steps
+
+- [Install luma.oled](/installation) — set up your Python environment and install the library
+- [Quickstart](/quickstart) — connect a display and draw your first image in minutes
+- [Hardware setup](/hardware/overview) — wire up your display over I2C, SPI, or parallel

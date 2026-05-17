@@ -1,133 +1,72 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Luma OLED: Python display drivers for OLED screens"
+description: "Drive 15+ OLED controllers including SSD1306, SH1106, and SSD1351 over I2C, SPI, or parallel interfaces with a Pillow-compatible drawing canvas."
 ---
 
-## Setting up
+Luma OLED is a Python 3 library that provides display drivers for a wide range of OLED controllers, enabling you to draw text, shapes, and images on OLED screens connected to a Raspberry Pi or other Linux-based single-board computers (SBCs). It integrates seamlessly with the Pillow (PIL) imaging library, giving you a familiar drawing API with no extra learning curve.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/introduction">
+    Learn what luma.oled does and which controllers it supports
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="download" href="/installation">
+    Install the library and set up your Python environment
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Connect your OLED display and display your first image
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Hardware setup" icon="microchip" href="/hardware/overview">
+    Wire up your display over I2C, SPI, or parallel bus
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why luma.oled?
 
-Everything you need to create world-class documentation.
+Luma OLED handles the low-level initialization sequences, memory mapping, and display refresh logic for each supported chipset so you can focus on what to show on screen, not how to talk to the hardware.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="15+ chipsets supported" icon="layer-group" href="/reference/supported-displays">
+    SSD1305, SSD1306, SSD1309, SSD1322, SSD1325, SSD1327, SSD1331, SSD1351, SH1106, and more
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Three interface types" icon="plug" href="/hardware/overview">
+    I2C, SPI, and 6800-style parallel bus interfaces all supported
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Pillow-compatible canvas" icon="paintbrush" href="/guides/drawing">
+    Draw rectangles, text, and images using the familiar Pillow API
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Color and greyscale" icon="palette" href="/guides/color-and-greyscale">
+    Monochrome, 4-bit greyscale, and full 16-bit RGB color displays
   </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## Quick example
 
-Make your docs work for humans and AI agents alike.
+```python
+from luma.core.interface.serial import i2c
+from luma.core.render import canvas
+from luma.oled.device import ssd1306
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+serial = i2c(port=1, address=0x3C)
+device = ssd1306(serial)
 
-## Need inspiration?
+with canvas(device) as draw:
+    draw.rectangle(device.bounding_box, outline="white", fill="black")
+    draw.text((30, 40), "Hello World", fill="white")
+```
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Explore the docs
+
+<CardGroup cols={2}>
+  <Card title="Drawing guide" icon="pen-to-square" href="/guides/drawing">
+    Render text, shapes, and images using the canvas API
+  </Card>
+  <Card title="Device reference" icon="book" href="/reference/devices">
+    Full parameter reference for every supported device class
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/troubleshooting">
+    Diagnose corrupted displays, wiring issues, and common errors
+  </Card>
+  <Card title="Upgrade guide" icon="arrow-up" href="/upgrade">
+    Migrate from older versions or from the legacy ssd1306 package
+  </Card>
+</CardGroup>
